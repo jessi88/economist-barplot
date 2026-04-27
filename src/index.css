@@ -1,21 +1,9 @@
 :root {
-  --brand-charcoal: #020617;
-  --brand-accent: #3a7f58;
-  --brand-accent-glow: rgba(134, 239, 172, 0.3);
-  --brand-text-dim: #94a3b8;
-  --brand-orange: #ef9164;
-  --brand-rose: #f3bcb4;
-  --brand-darkgreen: #1b4445;
-  --brand-blue: #609dab;
-  --brand-light: #e7e3e2;
-
   --text-color: #242424;
   --footnote-color: #929292;
-
+  --economist-red: #e3120b;
   --sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
   font: 18px/145% var(--sans);
 }
 
@@ -23,7 +11,6 @@
   box-sizing: border-box;
 }
 
-/* Center your app */
 #root {
   width: 1126px;
   max-width: 100%;
@@ -35,12 +22,34 @@
 
 body {
   margin: 0;
+  padding: 0;
   font-family: var(--sans);
   color: var(--text-color);
 }
 
+/* The Wrapper that aligns everything */
+.container {
+  width: 1000px;
+  max-width: calc(100% - 80px); /* Keeps margin on mobile */
+  margin: 40px auto; /* 40px margin at the top, centered horizontally */
+  border-top: 2px solid var(--economist-red);
+  position: relative;
+}
+
+/* The Red Block */
+.container::before {
+  content: "";
+  position: absolute;
+  top: -1px; /* Sits exactly on the black line */
+  left: 0;
+  width: 60px; /* Width of the red accent */
+  height: 8px; /* Thickness of the red accent */
+  background-color: var(--economist-red);
+}
+
 .header {
-  padding: 40px 40px 10px 40px;
+  /* Removed padding-left so text starts at the container edge */
+  padding: 15px 0 10px 0;
   display: flex;
   justify-content: left;
 }
@@ -52,73 +61,27 @@ body {
   margin: 0;
 }
 
+.main {
+  padding: 0;
+}
+
 .subtitle {
   font-family: var(--heading);
   font-size: 24px;
   font-weight: normal;
   text-align: left;
-  margin: 0;
-}
-
-.main {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 0 24px 0 40px;
-  position: relative;
-}
-
-.main a {
-  color: var(--brand-accent);
-  text-decoration: none;
-  font-weight: 500;
-  position: relative;
-  transition: color 0.2s ease;
-}
-
-/* subtle animated underline */
-.main a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 2px;
-  background-color: var(--brand-accent);
-  opacity: 0.6;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
-}
-
-.main a:hover {
-  color: var(--brand-darkgreen);
-}
-
-.main a:hover::after {
-  transform: scaleX(1);
-}
-
-.chart-note {
-  margin-top: 8px;
-  margin-left: calc(var(--chart-left-margin) - 0.3em);
-  font-size: 12px;
-  color: var(--footnote-color);
-}
-
-.chart-wrapper {
-  width: 100%;
-  max-width: 1000px;
+  margin: 0 0 20px 0;
 }
 
 .footer {
   font-size: 0.82rem;
   color: var(--footnote-color);
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 0 24px 0 40px;
-  position: relative;
+  margin-top: 0px;
+  padding-top: 10px;
+}
+
+.economist {
+  font-family: "Merriweather";
+  font-weight: 800;
+  margin-top: 0px;
 }

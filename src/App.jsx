@@ -17,9 +17,8 @@ const data = [
 const sortedData = data.slice().sort((a, b) => descending(a.count, b.count));
 
 const width = 1000;
-const height = 600;
+const height = 500;
 const barColor = "#306D9C";
-const barHighlightColor = "#306D9C";
 const gridColor = "#929292";
 const tickColor = "#242424";
 
@@ -30,7 +29,6 @@ function App() {
       width={width}
       height={height}
       barColor={barColor}
-      barHighlightColor={barHighlightColor}
       gridColor={gridColor}
       tickColor={tickColor}
     />

@@ -1,18 +1,82 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { scaleBand, scaleLinear, max } from "d3";
 
-const Barplot = ({
-  data,
-  width,
-  height,
-  barColor,
-  barHighlightColor,
-  gridColor,
-  tickColor,
+/**
+ * A sub-component that measures its text and renders
+ * a background rectangle based on the bounding box.
+ */
+const LabelWithBackground = ({
+  text,
+  x,
+  y,
+  fill,
+  opacity,
+  fontWeight,
+  fontSize,
+  dx,
 }) => {
+  const textRef = useRef(null);
+  const [bbox, setBbox] = useState({ width: 0, height: 0, x: 0, y: 0 });
+
+  // Measure the text element after it renders/updates
+  useLayoutEffect(() => {
+    if (textRef.current) {
+      const rect = textRef.current.getBBox();
+      setBbox({
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y,
+      });
+    }
+  }, [text, fontSize, fontWeight, x, y]); // Re-run if text content or styles change
+
+  const paddingX = 6;
+  const paddingY = 2;
+
+  return (
+    <g style={{ pointerEvents: "none" }}>
+      {/* Background Rect */}
+      <rect
+        x={bbox.x - paddingX}
+        y={bbox.y - paddingY}
+        width={bbox.width + paddingX * 2}
+        height={bbox.height + paddingY * 2}
+        fill={"white"}
+        rx={4}
+        style={{
+          opacity: fill === "white" ? 0 : 1,
+          transition: "all 0.2s ease",
+        }}
+      />
+
+      {/* Label Text */}
+      <text
+        ref={textRef}
+        x={x}
+        y={y}
+        textAnchor="start"
+        dominantBaseline="middle"
+        dx={dx}
+        style={{
+          fontSize: fontSize,
+          fill: fill,
+          opacity: opacity,
+          fontWeight: fontWeight,
+          transition:
+            "font-size 0.2s ease, fill 0.2s ease, opacity 0.2s ease, font-weight 0.2s ease",
+        }}
+      >
+        {text}
+      </text>
+    </g>
+  );
+};
+
+const Barplot = ({ data, width, height, barColor, gridColor, tickColor }) => {
   const margin = {
     top: 50,
-    right: 25,
+    right: 13,
     bottom: 0,
     left: 6,
   };
@@ -75,7 +139,7 @@ const Barplot = ({
     }));
   };
 
-  /* Vertical grid lines */
+  /* Vertical grid lines in grey and behind the bars */
   const verticalGridLines = ticks.map((tick, i) => (
     <line
       key={i}
@@ -84,7 +148,22 @@ const Barplot = ({
       y1={0}
       y2={innerHeight}
       stroke={gridColor}
-      strokeWidth={1}
+      strokeWidth={2}
+      opacity={tick < 5 ? 0 : hoveredName ? 0.1 : 0.5}
+    />
+  ));
+
+  /* First vertical grid line in black and above the bars */
+  const firstVerticalGridLine = ticks.map((tick, i) => (
+    <line
+      key={i}
+      x1={xScale(tick)}
+      x2={xScale(tick)}
+      y1={0}
+      y2={innerHeight}
+      stroke={tickColor}
+      strokeWidth={2}
+      opacity={tick < 5 ? 1 : 0}
     />
   ));
 
@@ -102,7 +181,7 @@ const Barplot = ({
     </text>
   ));
 
-  /* Bars */
+  /* Bars with labels */
   const allBars = data.map((d) => {
     const animatedWidth = animateIn ? xScale(d.count) : 0;
     const isHovered = hoveredName === d.name;
@@ -115,12 +194,13 @@ const Barplot = ({
         onMouseLeave={handleMouseLeave}
         style={{ cursor: "pointer" }}
       >
+        {/* Bars */}
         <rect
           x={0}
           y={yScale(d.name)}
           width={animatedWidth}
           height={yScale.bandwidth()}
-          fill={isHovered ? barHighlightColor : barColor}
+          fill={isHovered ? barColor : barColor}
           opacity={
             hoveredName
               ? isHovered
@@ -136,38 +216,30 @@ const Barplot = ({
             transformBox: "fill-box",
           }}
         />
-        <text
-          x={xScale(ticks[0])}
+
+        {/* Bar labels with dynamic backgrounds */}
+        <LabelWithBackground
+          text={d.name}
+          x={d.count >= 9 ? xScale(ticks[0]) : xScale(d.count)}
           y={yScale(d.name) + yScale.bandwidth() / 2}
-          textAnchor="start"
-          dominantBaseline="middle"
           dx="0.3em"
-          style={{
-            fontSize: isHovered ? 21.5 : 20,
-            fill: "white",
-            opacity: hoveredName
-              ? isHovered
-                ? 1
-                : 0.5 // fade non-hovered labels
-              : 1,
-            fontWeight: isHovered ? 600 : 400,
-            transition:
-              "font-size 0.2s ease, fill 0.2s ease, opacity 0.2s ease, font-weight 0.2s ease",
-          }}
-        >
-          {d.name}
-        </text>
+          fontSize={isHovered ? 21.5 : 20}
+          fill={d.count >= 9 ? "white" : barColor}
+          fontWeight={isHovered ? 600 : 400}
+          opacity={hoveredName ? (isHovered ? 1 : 0.5) : 1}
+        />
       </g>
     );
   });
 
   return (
-    <div className="chart-wrapper">
+    <div>
       <svg width="100%" height="auto" viewBox={`0 0 ${width} ${height}`}>
         <g transform={`translate(${margin.left}, ${margin.top})`}>
           {verticalGridLines}
           {xAxisTickLabels}
           {allBars}
+          {firstVerticalGridLine}
         </g>
       </svg>
 
@@ -178,7 +250,7 @@ const Barplot = ({
             left: tooltip.x + 12,
             top: tooltip.y + 12,
             background: "rgba(240, 240, 240, 0.85)",
-            color: barHighlightColor,
+            color: barColor,
             padding: "8px 10px",
             borderRadius: "8px",
             fontSize: "12px",
